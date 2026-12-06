@@ -13,6 +13,8 @@
 		image,
 		links,
 		source,
+		isProject = false,
+		rating,
 		component,
 		html
 	}: {
@@ -23,6 +25,8 @@
 		image?: Image
 		links?: Link[]
 		source?: { href: string; label: string }
+		isProject?: boolean
+		rating?: number
 		component?: Component | null
 		html?: string | null
 	} = $props()
@@ -35,7 +39,7 @@
 		<img src={image.src} alt={image.alt} />
 	{/if}
 
-	<EntryHeader {title} {date} {categories} />
+	<EntryHeader {title} {date} {categories} {isProject} {rating} />
 
 	{#if subtitle}
 		<p><i>{subtitle}</i></p>

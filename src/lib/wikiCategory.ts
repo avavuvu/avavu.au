@@ -19,6 +19,8 @@ export const getCategoriesOf = (id: string) => graphData.pageCategories[id] ?? [
 
 export const getCanonicalPath = (id: string) => graphData.paths[id] ?? `/${id}`
 
+export const getTitle = (id: string) => graphData.titles[id]
+
 const idByPath = new Map<string, string>()
 for (const id of graphData.nodeIds) idByPath.set(`/${id}`, id)
 for (const [id, path] of Object.entries(graphData.paths)) idByPath.set(path, id)

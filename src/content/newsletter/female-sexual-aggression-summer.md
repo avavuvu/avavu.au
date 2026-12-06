@@ -6,6 +6,7 @@ date: 2025-09-01
 preheader: 'Edition Two'
 layout: longform
 categories: [newsletter]
+type: newsletter
 ---
 
 # Hiya {{name}}!

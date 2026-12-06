@@ -6,6 +6,7 @@ date: 2025-08-01
 preheader: 'Edition One'
 layout: longform
 categories: [newsletter]
+type: newsletter
 ---
 
 # Hi {{name}}! And welcome to my newsletter.

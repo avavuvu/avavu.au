@@ -24,6 +24,7 @@
 			href: `https://ava.room.lc/${data.external.slug}`,
 			label: 'This newsletter is better read on Showroom'
 		}}
+		isProject={true}
 		html={data.external.html}
 	/>
 {/if}

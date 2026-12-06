@@ -6,6 +6,7 @@ date: 2025-11-29
 preheader: "Edition Five: I'm sorry"
 layout: longform
 categories: [newsletter]
+type: newsletter
 ---
 
 # I'm sorry {{name}}.

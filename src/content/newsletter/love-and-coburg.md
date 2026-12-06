@@ -6,6 +6,7 @@ date: 2026-03-07
 preheader: 'Edition Eight: Coburg, Laneway 2026, and Cameron Winter'
 layout: longform
 categories: [newsletter]
+type: newsletter
 ---
 
 > _Throw back your head in the breeze_  

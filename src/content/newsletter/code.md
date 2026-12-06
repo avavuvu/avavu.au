@@ -6,6 +6,7 @@ date: 2026-05-02
 preheader: 'Edition Ten: Boggle, AI Psychosis, and Make It Up Club'
 layout: longform
 categories: [newsletter]
+type: newsletter
 ---
 
 # Hey {{name}}.

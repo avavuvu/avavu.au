@@ -4,12 +4,13 @@
 	const { data } = $props()
 
 	const icons: Record<string, string> = {
-		interactive: '☺',
-		misc: '⌾',
-		ephemera: '★',
-		music: '♫',
-		video: '▸',
-		writing: '✎'
+		interactive: '☺\uFE0E',
+		misc: '⌾\uFE0E',
+		ephemera: '★\uFE0E',
+		music: '♫\uFE0E',
+		video: '▸\uFE0E',
+		writing: '✎\uFE0E',
+		newsletter: '✉\uFE0E'
 	}
 
 	const sortLinks = [
@@ -47,11 +48,16 @@
 
 {#each data.groups as { label, works }}
 	<section hidden={!works.some(({ title }) => matches(title))}>
-		<h2>{data.sort === 'type' ? `${icons[label] ?? ''} ${label}` : label}</h2>
+		<h2 class:symbol={label.includes('★')}>
+			{#if data.sort === 'type' && icons[label]}
+				<span class="symbol heading-icon">{icons[label]}</span>
+			{/if}
+			{label}
+		</h2>
 		<ul class="archive">
 			{#each works as work}
 				<li hidden={!matches(work.title)}>
-					<span>{icons[work.type] ?? ''}</span>
+					<span class="symbol icon">{icons[work.type] ?? ''}</span>
 					<a href={work.href}>{work.title}</a>
 				</li>
 			{/each}
@@ -78,9 +84,20 @@
 		border: 1px solid black;
 	}
 
-	span {
+	.icon {
 		display: inline-block;
 		width: 1.2em;
+	}
+
+	.heading-icon {
+		margin-right: 0.25em;
+	}
+
+	.symbol {
+		font-variant-emoji: text;
+		font-family:
+			'Apple Symbols', 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'Noto Sans Symbols',
+			'Times New Roman', Times, serif;
 	}
 
 	[aria-current='page'] {

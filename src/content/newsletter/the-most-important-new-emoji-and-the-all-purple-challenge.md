@@ -6,6 +6,7 @@ date: 2025-10-01
 preheader: 'Edition Three: PLEASE READ THIS OR ELSE'
 layout: longform
 categories: [newsletter]
+type: newsletter
 ---
 
 # Hello {{name}}!

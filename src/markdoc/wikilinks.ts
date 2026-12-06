@@ -24,6 +24,12 @@ type PageInfo = {
 	section: boolean
 }
 
+export type ExternalWikiTarget = {
+	id: string
+	title: string
+	href: string
+}
+
 const toStrings = (value: unknown): string[] => (Array.isArray(value) ? value.map(String) : [])
 
 const readPageInfo = (id: string, raw: string): PageInfo => {
@@ -62,7 +68,26 @@ export const readContentFiles = (contentRoot: string) => {
 const readWikiPages = (contentRoot: string): PageInfo[] =>
 	readContentFiles(contentRoot).map(({ id, raw }) => readPageInfo(id, raw))
 
-export const buildWikiIndex = (contentRoot: string) => {
+const readCachedExternalTargets = (contentRoot: string): ExternalWikiTarget[] => {
+	try {
+		const graphPath = join(contentRoot, '../lib/wikiGraph.json')
+		const graph = JSON.parse(readFileSync(graphPath, 'utf-8')) as {
+			categories?: Record<string, string[]>
+			titles?: Record<string, string>
+			paths?: Record<string, string>
+		}
+		const newsletters = graph.categories?.newsletter ?? []
+		return newsletters.map((id) => ({
+			id,
+			title: graph.titles?.[id] ?? id,
+			href: graph.paths?.[id] ?? `/newsletter/${id}`
+		}))
+	} catch {
+		return []
+	}
+}
+
+export const buildWikiIndex = (contentRoot: string, externalTargets?: ExternalWikiTarget[]) => {
 	const index = new Map<string, string>()
 	const ids = new Map<string, string>()
 	const aliasPaths: string[] = []
@@ -91,6 +116,14 @@ export const buildWikiIndex = (contentRoot: string) => {
 			index.set(aliasSlug, href)
 			ids.set(aliasSlug, page.id)
 			aliasPaths.push(`/${aliasSlug}`)
+		}
+	}
+
+	for (const target of externalTargets ?? readCachedExternalTargets(contentRoot)) {
+		for (const key of [toSlug(target.id), toSlug(target.title)]) {
+			if (!key || index.has(key)) continue
+			index.set(key, target.href)
+			ids.set(key, target.id)
 		}
 	}
 
@@ -187,8 +220,8 @@ export const resolveBracketContent = (
 
 const WIKILINK_PATTERN = /\[\[(.+?)\]\]/g
 
-export const buildLinkGraph = (contentRoot: string) => {
-	const { ids } = buildWikiIndex(contentRoot)
+export const buildLinkGraph = (contentRoot: string, externalTargets?: ExternalWikiTarget[]) => {
+	const { ids } = buildWikiIndex(contentRoot, externalTargets)
 	const edges = new Map<string, Set<string>>()
 
 	for (const { id, raw } of readWikiPages(contentRoot)) {

@@ -6,6 +6,7 @@ date: 2026-04-01
 preheader: "Edition Nine: A review of Underscores' U, Detransition, Baby, Transamerica, and Strapped"
 layout: longform
 categories: [newsletter]
+type: newsletter
 ---
 
 # How did lesbian March treat you, {{name}}?

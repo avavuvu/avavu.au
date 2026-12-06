@@ -33,7 +33,8 @@ export const projectTypes = [
 	'ephemera',
 	'music',
 	'video',
-	'writing'
+	'writing',
+	'newsletter'
 ] as const
 
 const projectOnlyFields = ['rating', 'collaborators', 'music'] as const
@@ -47,6 +48,7 @@ export const entrySchema = z
 		url: z.string().optional(),
 		links: z.array(linkSchema).optional(),
 		aliases: z.array(z.string()).optional(),
+		matchOn: z.array(z.string().min(1)).optional(),
 		categories: z.array(z.string().min(1)).optional(),
 		section: z.literal(true).optional(),
 		layout: z.enum(['minimal', 'longform']).optional(),

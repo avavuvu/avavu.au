@@ -6,6 +6,7 @@ date: 2026-01-01
 preheader: 'Edition Six: Vietnam and the New Year'
 layout: longform
 categories: [newsletter]
+type: newsletter
 ---
 
 # 新年快乐 {{name}}!!

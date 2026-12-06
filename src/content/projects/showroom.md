@@ -2,6 +2,7 @@
 title: Showroom
 date: '2026-06-07'
 url: https://show.room.lc
+matchOn: [Showroom]
 type: interactive
 categories: [web]
 rating: 5

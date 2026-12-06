@@ -36,6 +36,8 @@
 		subtitle={metadata.preheader}
 		image={metadata.image}
 		links={metadata.links}
+		isProject={Boolean(metadata.type && !metadata.section)}
+		rating={metadata.rating}
 		component={data.component}
 	/>
 {:else}

@@ -1,16 +1,17 @@
 import { error, redirect } from '@sveltejs/kit'
+import { linkNewsletter } from '$lib/newsletterLinks'
 import { externalNewsletterSchema } from '$lib/schema'
 import {
 	aliasSlugsOf,
 	getEntriesIn,
 	getEntry,
 	getEntryByAlias,
+	getNewsletterLinkTargets,
 	getPageLinks,
 	loadEntry
 } from '$lib/server/content'
 import { fetchJsonCached } from '$lib/server/externalCache'
 import { getCanonicalPath, getCategoryMembers, getCategoryNodeIds } from '$lib/wikiCategory'
-import { marked } from 'marked'
 
 export const entries = () =>
 	[...getCategoryMembers('newsletter'), ...aliasSlugsOf(getEntriesIn('newsletter'))].map(
@@ -43,7 +44,7 @@ export const load = async ({ params }) => {
 			title: data.title,
 			date: data.date,
 			preheader: data.subtitle,
-			html: await marked.parse(data.content),
+			html: linkNewsletter(data.content, getNewsletterLinkTargets()).html,
 			slug: data.slug
 		}
 	}

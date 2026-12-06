@@ -1,11 +1,13 @@
 import slugify from 'slugify'
 import type { Backlinks, ContentEntry, Entry, Member } from '$lib'
+import type { LinkTarget } from '$lib/newsletterLinks'
 import { entrySchema } from '$lib/schema'
 import {
 	getCanonicalPath,
 	getCategoriesOf,
 	getCategoryMembers,
 	getCategoryNodeIds,
+	getTitle,
 	isCategory,
 	sections
 } from '$lib/wikiCategory'
@@ -91,9 +93,20 @@ export const getMembers = (category: string): Member[] =>
 
 const toLinks = (ids: string[]): Member[] =>
 	ids
-		.map(getEntry)
-		.filter((entry) => entry !== undefined)
-		.map(({ id, metadata }) => ({ href: getCanonicalPath(id), title: metadata.title }))
+		.map((id) => {
+			const title = getTitle(id) ?? getEntry(id)?.metadata.title
+			return title ? { href: getCanonicalPath(id), title } : undefined
+		})
+		.filter((link) => link !== undefined)
+
+export const getNewsletterLinkTargets = (): LinkTarget[] =>
+	getEntries().map(({ id, metadata }) => ({
+		id,
+		href: getCanonicalPath(id),
+		url: metadata.url,
+		aliases: (metadata.aliases ?? []).map(toSlug),
+		matchOn: metadata.matchOn
+	}))
 
 export const getPageLinks = (id: string, members?: Member[]) => ({
 	members: members ?? (isCategory(id) ? getMembers(id) : []),

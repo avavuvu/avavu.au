@@ -56,6 +56,8 @@
 		title={metadata.title}
 		date={metadata.section ? undefined : metadata.date}
 		{categories}
+		isProject={Boolean(metadata.type && !metadata.section)}
+		rating={metadata.rating}
 	/>
 
 	{#if metadata.type && !metadata.section}

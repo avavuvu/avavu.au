@@ -5,10 +5,9 @@ url: https://naarm.lc
 type: interactive
 categories: [web, live-coding]
 aliases:
-  - Live Coders Naarm
   - naarm-lc
 ---
 
 ![Naarm.lc homepage](/images/wiki/naarmlc.webp)
 
-Website for Melbourne's premier (and maybe only) community of [[live coders]].
+The website for [[Live Coders Naarm]], Melbourne's premier (and maybe only) community of [[live coders]].

@@ -7,9 +7,14 @@ import slugify from 'slugify'
 import type { z } from 'zod'
 import { buildLinkGraph, readContentFiles, readFrontmatter } from '../../src/markdoc/wikilinks.ts'
 import { fetchJsonCached } from '../../src/lib/server/externalCache.ts'
-import { entrySchema, externalNewsletterListSchema } from '../../src/lib/schema.ts'
+import {
+	entrySchema,
+	externalNewsletterListSchema,
+	externalNewsletterSchema
+} from '../../src/lib/schema.ts'
 import type { Backlinks, GraphData, Patrons } from '../../src/lib/index.ts'
 import { labelBox } from '../../src/lib/graphLabel.ts'
+import { linkNewsletter } from '../../src/lib/newsletterLinks.ts'
 import { layoutGraph } from './layout.ts'
 import { fetchPaidPatrons } from './patreon.ts'
 import { buildMovies } from './movies/movies.ts'
@@ -37,7 +42,9 @@ const toSlug = (value: string) => slugify(value, { lower: true, strict: true })
 
 type GraphMeta = {
 	title: string
+	url?: string
 	aliases?: string[]
+	matchOn?: string[]
 	categories?: string[]
 	section?: true
 }
@@ -72,8 +79,6 @@ for (const { slug, title } of externalNewsletters) {
 }
 
 for (const page of pages.values()) titles[page.id] = page.meta.title
-
-
 
 const paidPatrons = await fetchPaidPatrons()
 if (paidPatrons === null) {
@@ -155,27 +160,6 @@ if (patronIds.length > 0) {
 	categories[PATREON_PAGE] = [...(categories[PATREON_PAGE] ?? []), ...patronIds]
 }
 
-const edgeKeys = new Set<string>()
-const edgeList: Array<[string, string]> = []
-const addEdge = (from: string, to: string) => {
-	const key = `${from}\u0000${to}`
-	if (from === to || edgeKeys.has(key)) return
-	edgeKeys.add(key)
-	edgeList.push([from, to])
-}
-
-const backlinks: Backlinks = {}
-
-for (const [from, targets] of buildLinkGraph(contentRoot)) {
-	for (const to of targets) {
-		addEdge(from, to)
-		;(backlinks[to] ??= []).push(from)
-	}
-}
-for (const [category, members] of Object.entries(categories)) {
-	for (const member of members) addEdge(member, category)
-}
-
 const paths: Record<string, string> = {}
 for (const page of pages.values()) {
 	const section = (page.meta.categories ?? []).find((category) => sections.includes(category))
@@ -187,17 +171,71 @@ for (const [slug, { id, name }] of Object.entries(patrons)) {
 	titles[id] = name
 }
 
+const edgeKeys = new Set<string>()
+const edgeList: Array<[string, string]> = []
+const addEdge = (from: string, to: string) => {
+	const key = `${from}\u0000${to}`
+	if (from === to || edgeKeys.has(key)) return
+	edgeKeys.add(key)
+	edgeList.push([from, to])
+}
+
+const backlinks: Backlinks = {}
+const addBacklink = (from: string, to: string) => {
+	const list = (backlinks[to] ??= [])
+	if (!list.includes(from)) list.push(from)
+}
+
+const externalTargets = externalNewsletters.map(({ slug, title }) => ({
+	id: slug,
+	title,
+	href: `/newsletter/${slug}`
+}))
+
+for (const [from, targets] of buildLinkGraph(contentRoot, externalTargets)) {
+	for (const to of targets) {
+		addEdge(from, to)
+		addBacklink(from, to)
+	}
+}
+
+const linkTargets = [...pages.values()].map(({ id, meta }) => ({
+	id,
+	href: paths[id],
+	url: meta.url,
+	aliases: (meta.aliases ?? []).map(toSlug),
+	matchOn: meta.matchOn
+}))
+
+const externalBodies = await Promise.all(
+	externalNewsletters.map(({ slug }) =>
+		fetchJsonCached(
+			`https://ava.room.lc/api/newsletters/${slug}`,
+			`newsletter-${slug}`,
+			externalNewsletterSchema,
+			null
+		)
+	)
+)
+
+for (const newsletter of externalBodies) {
+	if (!newsletter) continue
+	for (const to of linkNewsletter(newsletter.content, linkTargets).ids) {
+		addEdge(newsletter.slug, to)
+		addBacklink(newsletter.slug, to)
+	}
+}
+
+for (const [category, members] of Object.entries(categories)) {
+	for (const member of members) addEdge(member, category)
+}
+
 const nodeIds = [...pages.keys(), ...newsletterIds, ...patronIds]
 const boxes = new Map(nodeIds.map((id) => [id, labelBox(titles[id] ?? id)]))
 
-const { crossings, overlaps, ...layout } = layoutGraph(
-	nodeIds,
-	edgeList,
-	(id) => boxes.get(id)!,
-	([from, to]) => (categories[to] ?? []).includes(from)
-)
+const { crossings, ...layout } = layoutGraph(nodeIds, edgeList, (id) => boxes.get(id)!)
 console.log(
-	`Graph: ${layout.nodeIds.length} nodes, ${edgeList.length} edges, ${crossings} crossings, ${overlaps} edges behind nodes`
+	`Graph: ${layout.nodeIds.length} nodes, ${edgeList.length} edges, ${crossings} crossings`
 )
 
 const pageCategories: Record<string, string[]> = {}

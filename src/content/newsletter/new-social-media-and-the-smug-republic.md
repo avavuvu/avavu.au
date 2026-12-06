@@ -6,6 +6,7 @@ date: 2025-11-01
 preheader: 'Edition Four'
 layout: longform
 categories: [newsletter]
+type: newsletter
 ---
 
 # {{name}}, we need to talk.
